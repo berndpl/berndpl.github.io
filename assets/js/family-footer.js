@@ -9,6 +9,13 @@
   const familyFont = window.FamilyFont;
   const familyPalette = window.FamilyPalette;
   const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
+  const fonts = [
+    { key: 'inconsolata', label: 'Inconsolata' },
+    { key: 'jetbrains-mono', label: 'JetBrains Mono' },
+  ];
+  if (root.hasAttribute('data-soft-fraunces')) {
+    fonts.push({ key: 'soft-fraunces', label: 'Soft Fraunces' });
+  }
   const lightIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>';
   const darkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 0 1 0 14z"/></svg>';
   const scale = (values) => values.split('|');
@@ -111,7 +118,6 @@
     '--theme-subtext0',
     '--theme-overlay0',
     '--theme-accent',
-    '--theme-link',
     '--theme-hover',
     '--theme-generated-base',
     '--theme-generated-border',
@@ -208,7 +214,6 @@
       '--theme-subtext0': colors[10],
       '--theme-overlay0': overlay,
       '--theme-accent': colors[8],
-      '--theme-link': colors[8],
       '--theme-hover': colors[9],
       '--theme-generated-base': colors[1],
       '--theme-generated-border': colors[5],
@@ -251,16 +256,18 @@
     });
   }
 
+  function nextFont() {
+    const index = fonts.findIndex(({ key }) => key === currentFont());
+    return fonts[(index + 1) % fonts.length];
+  }
+
   function renderFontButtons() {
-    const font = currentFont();
-    const label = font === 'inconsolata'
-      ? 'Switch to JetBrains Mono'
-      : 'Switch to Inconsolata';
+    const label = `Switch to ${nextFont().label}`;
     fontButtons.forEach((button) => {
       button.textContent = 'Aa';
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
-      button.setAttribute('aria-pressed', String(font === 'jetbrains-mono'));
+      if (fonts.length === 2) button.setAttribute('aria-pressed', String(currentFont() === 'jetbrains-mono'));
     });
   }
 
@@ -354,9 +361,9 @@
 
   fontButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      const nextFont = currentFont() === 'inconsolata' ? 'jetbrains-mono' : 'inconsolata';
-      if (familyFont) familyFont.setFont(nextFont, { updateUrl: true });
-      else root.setAttribute('data-font', nextFont);
+      const { key } = nextFont();
+      if (familyFont) familyFont.setFont(key, { updateUrl: true });
+      else root.setAttribute('data-font', key);
       renderFontButtons();
     });
   });
